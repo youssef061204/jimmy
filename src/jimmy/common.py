@@ -4,6 +4,7 @@ import base64
 import dataclasses
 import datetime as dt
 import difflib
+import glob
 import gzip
 import hashlib
 import logging
@@ -194,7 +195,8 @@ def get_unique_path(path: Path, new_content: str | bytes | Path | None = None) -
 
     # Find a new unique name for a duplicated file.
     found_new_name = False
-    similar_notes = list(path.parent.glob(f"{path.stem}*{path.suffix}"))
+    # Treat the supplied filename literally; brackets in note titles are not glob patterns.
+    similar_notes = list(path.parent.glob(f"{glob.escape(path.stem)}*{glob.escape(path.suffix)}"))
     for new_index in range(1, 10000):
         new_path = path.parent / f"{path.stem}_{new_index:04}{path.suffix}"
         if new_path not in similar_notes:
